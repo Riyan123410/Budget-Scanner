@@ -8,7 +8,7 @@
 import SwiftUI
 import SwiftData
 
-struct ConfigureChartView: View {
+struct EditFilterView: View {
     
     @Binding public var minDate: Date
     @Binding public var maxDate: Date
@@ -26,7 +26,7 @@ struct ConfigureChartView: View {
             
             // toggle
             Toggle("Use Date Constraint", isOn: $dateConstraint)
-                .padding(.top)
+                .padding(.top, 35)
                 .padding(.horizontal, K.Padding.horizontalTabPadding)
             
             // date range
@@ -35,7 +35,6 @@ struct ConfigureChartView: View {
                 selection: $minDate,
                 displayedComponents: [.date]
             )
-            .padding(.top)
             .padding(K.Padding.horizontalTabPadding)
             .disabled(!dateConstraint)
             .opacity(dateConstraint ? 1 : 0.5)
@@ -53,7 +52,6 @@ struct ConfigureChartView: View {
             List(selection: $selectedCategories) {
                 Section("Categories") {
                     ForEach(Categories.allCases, id: \.self) { category in
-                        
                         Text(category.rawValue)
                             .tag(category) // tag each
                     }
@@ -73,8 +71,8 @@ struct ConfigureChartView: View {
             
             // reset button
             Button {
-                selectedCategories.removeAll()
-                selectedReports.removeAll()
+                selectedCategories = []
+                selectedReports = []
                 
                 dateConstraint = false
                 
@@ -82,16 +80,16 @@ struct ConfigureChartView: View {
                 maxDate = .now
                 
             } label: {
-                Label("Reset Filters", systemImage: "arrow.counterclockwise")
-                    .fontWeight(.semibold)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color("DangerColor"))
-                    .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                HStack {
+                    Image(systemName: "arrow.counterclockwise")
+                    Text("Reset Filters")
+                }
+                .padding(.vertical, 15)
+                .padding(.horizontal, K.Padding.horizontalTabPadding)
             }
-            .padding()
-            
+            .background(Color("DangerColor"))
+            .tint(.primary)
+            .clipShape(RoundedRectangle(cornerRadius: .infinity))
         }
         .background(Color(.systemGroupedBackground))
         // multi select
@@ -100,5 +98,5 @@ struct ConfigureChartView: View {
 }
 
 #Preview {
-    ConfigureChartView(minDate: .constant(.now), maxDate: .constant(.now), selectedCategories: .constant([]), selectedReports: .constant([]), dateConstraint: .constant(false))
+    EditFilterView(minDate: .constant(.now), maxDate: .constant(.now), selectedCategories: .constant([]), selectedReports: .constant([]), dateConstraint: .constant(false))
 }

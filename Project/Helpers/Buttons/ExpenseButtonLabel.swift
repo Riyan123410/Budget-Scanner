@@ -8,13 +8,13 @@
 import SwiftUI
 
 // all the expense buttons decorations
-struct ExpenseButtonLabelView: View {
+struct ExpenseButtonLabel: View {
     
     @State public var systemImageName: String
     @State public var description: String
         
     var body: some View {
-    
+        // the image and test for each button lavel when adding a expense
         VStack {
             Image(systemName: systemImageName)
                 .resizable()

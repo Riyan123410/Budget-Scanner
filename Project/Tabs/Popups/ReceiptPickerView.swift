@@ -10,7 +10,7 @@ import SwiftData
 
 struct ReceiptPickerView: View {
     
-    var report: Report
+    public var report: Report
     
     @Query(sort: \Receipt.date, order: .reverse) private var receipts: [Receipt]
     @Environment(\.modelContext) private var context
@@ -30,8 +30,13 @@ struct ReceiptPickerView: View {
                 }
                 .environment(\.editMode, .constant(.active)) // the multi select thing
             } else {
-                Text("No receipts to add")
-                    .padding(.vertical, K.Padding.verticalWidgetPadding)
+                // hstack so everything turns gray
+                HStack {
+                    Spacer()
+                    Text("No receipts to add")
+                        .padding(.vertical, K.Padding.verticalWidgetPadding)
+                    Spacer()
+                }
             }
             
             Spacer()

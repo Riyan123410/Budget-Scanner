@@ -9,12 +9,13 @@ import SwiftUI
 
 struct TakePhotoButton: View {
     
-    // controls whether the camera sheet is shown
+    // controls if the camera sheet is shown
     @State private var showingCamera: Bool = false
     // stores the actual UIImage after it has been loaded
     @Binding public var selectedImage: UIImage?
-    // controls navigation to the info view, public so other navs can access it
-    @Binding public var showEditReceipt: Bool
+   
+    @Binding public var showScanningReceipt: Bool
+    @Binding public var showAddExpense: Bool
     
     var body: some View {
         // camera button
@@ -22,7 +23,7 @@ struct TakePhotoButton: View {
             showingCamera = true
         }) {
             VStack {
-                ExpenseButtonLabelView(systemImageName: "camera", description: "Take Photo")
+                ExpenseButtonLabel(systemImageName: "camera", description: "Take Photo")
             }
         }
         // shows the camera view as a sheet if showingCamera
@@ -33,12 +34,15 @@ struct TakePhotoButton: View {
         
         // runs whenever selectedItem changes
         .onChange(of: selectedImage) {
-            // show receipt when image changes
-            showEditReceipt = true
+            if selectedImage != nil {
+                // show receipt when image changes
+                showScanningReceipt = true
+                showAddExpense = false
+            }
         }
     }
 }
 
 #Preview {
-    TakePhotoButton(selectedImage: .constant(UIImage(systemName: "bell")), showEditReceipt: .constant(true))
+    TakePhotoButton(selectedImage: .constant(UIImage(systemName: "bell")), showScanningReceipt: .constant(true), showAddExpense: .constant(false))
 }

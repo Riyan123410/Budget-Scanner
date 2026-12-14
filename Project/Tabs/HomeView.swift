@@ -6,55 +6,65 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct HomeView: View {
     
+    @State private var selectedImage: UIImage?
+    @State private var showEditReceipt: Bool = false
+    @State private var showScanningReceipt: Bool = false
+    
+    @State private var currentReceipt: Receipt = .makeReceipt()
+    
+    @Query(sort: \BudgetCategory.name) private var budgetCategories: [BudgetCategory]
+    @Query(sort: \Receipt.date, order: .reverse) private var receipts: [Receipt]
+    @Environment(\.modelContext) private var context
+    
+    @Binding public var warningCuttoff: Double
+    
     var body: some View {
-        
-        VStack (alignment: .leading) {
-            // account
-            HStack {
-                VStack {
-                    SideMenuHeaderView()
-                }
-                Spacer()
-            }.padding(.vertical)
+        NavigationStack {
             
-            // add expense
-            VStack (alignment: .leading) {
-                Text("Add Expense").padding(.bottom, 10)
+            ScrollView {
                 
-                HStack {
-                    Spacer()
-                    ForEach(ExpenseButtons.allCases) { option in
-                        AddExpense(icon: option.SystemImageName, description: option.description)
+                VStack (alignment: .leading) {
+                    
+                    Text("Spending").padding(K.Padding.horizontalTabPadding)
+                    HStack {
+                        Spacer()
+                        PiChartView(minDate: .distantPast, maxDate: .distantFuture, includedReports: [], includedCategories: [], usingDateConstraint: false, showLegend: false)
                         Spacer()
                     }
-                }.padding(.bottom, 10)
+                    
+                    
+                    Text("Add Expense").padding(K.Padding.horizontalTabPadding)
+                    // the expense widget on the top
+                    AddExpenseWidget(selectedImage: $selectedImage, showEditReceipt: $showEditReceipt, showScanningReceipt: $showScanningReceipt, showAddExpense: .constant(false))
+                    
+                    BudgetWarningsView(warningCuttoff: $warningCuttoff)
+                    
+                    Spacer()
+                }
+                // go to edit receipt view when the manual is pressed
+                .navigationDestination(isPresented: $showEditReceipt) {
+                    EditReceiptView(receipt: currentReceipt, previewImage: selectedImage)
+                }
+                .navigationDestination(isPresented: $showScanningReceipt) {
+                    ScanningView(receiptImage: selectedImage ?? UIImage(systemName: "bell")!, scannedReceipt: $currentReceipt, showEditReceipt: $showEditReceipt)
+                }
+                .onChange(of: showEditReceipt) {
+                    if !showEditReceipt {
+                        currentReceipt = .makeReceipt()
+                    }
+                }
+                
+                
             }
-            .padding()
-            .background(.blue)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            
-            
-            Spacer()
-        }.padding(.horizontal, 25)
-    }
-}
-
-struct AddExpense: View {
-    
-    let icon: String
-    let description: String
-    
-    var body: some View {
-        VStack {
-            Image(systemName: icon)
-            Text(description)
         }
+        
     }
 }
 
 #Preview {
-    HomeView()
+    HomeView(warningCuttoff: .constant(10))
 }

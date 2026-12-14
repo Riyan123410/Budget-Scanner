@@ -17,6 +17,7 @@ struct EditReportView: View {
     
     @State private var draft: ReportDraft
     @State private var showAddReceipts: Bool = false
+    @State private var showExportPreview: Bool = false
     
     @Query(sort: \Receipt.date, order: .reverse) private var receipts: [Receipt]
     
@@ -138,6 +139,17 @@ struct EditReportView: View {
                     }
                     .backgroundBlockModifier()
                     
+                    Button {
+                        showExportPreview = true
+                    } label: {
+                        Circle()
+                            .fill(Color(.secondarySystemGroupedBackground))
+                            .frame(width: 50)
+                            .overlay(
+                                Image(systemName: "square.and.arrow.down")
+                            )
+                    }
+                    
                     Spacer()
                 }
                 .padding(.bottom, K.Padding.verticalWidgetPadding)
@@ -149,6 +161,36 @@ struct EditReportView: View {
             .sheet(isPresented: $showAddReceipts) {
                 ReceiptPickerView(report: report)
             }
+            .sheet(isPresented: $showExportPreview) {
+                ScrollView {
+                    VStack {
+                        Image("Report")
+                            .resizable()
+                            .scaledToFit()
+                    }
+                    .padding()
+                    .padding(.vertical)
+                    
+                    Button(action: {
+                        
+                    }, label: {
+                        HStack {
+                            Image(systemName: "square.and.arrow.down")
+                            Text("Export Report")
+                        }
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .background(.accent)
+                        .clipShape(RoundedRectangle(cornerRadius: .infinity))
+                        .shadow(radius: 5)
+                    })
+                    .padding()
+                }
+                
+            }
+            
         }
     }
     

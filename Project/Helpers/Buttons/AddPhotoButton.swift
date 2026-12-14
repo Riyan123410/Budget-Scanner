@@ -10,23 +10,23 @@ import PhotosUI
 
 struct AddPhotoButton: View {
     
-    // stores the selected item from the photo picker
+    // selected item from the photo picker
     @State private var selectedItem: PhotosPickerItem?
-    // stores the actual UIImage after it has been loaded
+    // actual UIImage after it has been loaded
     @Binding public var selectedImage: UIImage?
+    @Binding public var showAddExpense: Bool
     
-    // controls navigation to the info view, public so other navs can access it
-    @Binding public var showEditReceipt: Bool
+    @Binding public var showScanningReceipt: Bool
     
     var body: some View {
         // upload photo button
         // binds the selected item to selectedItem
         PhotosPicker(selection: $selectedItem, matching: .images) {
             VStack {
-                ExpenseButtonLabelView(systemImageName: "square.and.arrow.up", description: "Upload Photo")
+                ExpenseButtonLabel(systemImageName: "square.and.arrow.up", description: "Upload Photo")
             }
         }
-        // runs whenever selectedItem changes
+        // runs whenever selected item changes
         .onChange(of: selectedItem) {
             // use the new item of selected item, previous item(_) is not needed
             _, newItem in
@@ -38,10 +38,10 @@ struct AddPhotoButton: View {
                     if let data = try? await newItem.loadTransferable(type: Data.self),
                        let image = UIImage(data: data) {
                         
-                        // Save loaded image into state
+                        // save loaded image into state
                         selectedImage = image
-                        // Trigger navigation to info view
-                        showEditReceipt = true
+                        showScanningReceipt = true
+                        showAddExpense = false
                     }
                 }
             }
@@ -50,5 +50,5 @@ struct AddPhotoButton: View {
 }
 
 #Preview {
-    AddPhotoButton(selectedImage: .constant(UIImage(systemName: "bell")), showEditReceipt: .constant(true))
+    AddPhotoButton(selectedImage: .constant(UIImage(systemName: "bell")), showAddExpense: .constant(false), showScanningReceipt: .constant(false))
 }

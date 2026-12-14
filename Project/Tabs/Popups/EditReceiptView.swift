@@ -13,8 +13,10 @@ struct EditReceiptView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     
-    var receipt: Receipt
-    var previewImage: UIImage?
+    @Query(sort: \Receipt.date, order: .reverse) private var receipts: [Receipt]
+        
+    private var receipt: Receipt
+    private var previewImage: UIImage?
     
     @Query private var reports: [Report]
     
@@ -26,9 +28,17 @@ struct EditReceiptView: View {
         self.previewImage = previewImage
         
         _draft = State(initialValue: ReceiptDraft(
+            merchant: receipt.merchant,
             date: receipt.date,
-            items: zip(receipt.amount, receipt.category).map {
-                ReceiptItemDraft(amount: $0, category: $1)
+            items: zip(
+                zip(receipt.amount, receipt.category),
+                receipt.budgetCategoryId
+            ).map {
+                ReceiptItemDraft(
+                    amount: $0.0,
+                    category: $0.1,
+                    budgetCategoryId: $1
+                )
             },
             reportID: receipt.reportID,
             isBusiness: receipt.isBusiness,
@@ -69,6 +79,21 @@ struct EditReceiptView: View {
                     }
                     .padding(.bottom, K.Padding.verticalWidgetPadding)
                     
+                    // name
+                    Text("Merchant")
+                        .padding(.horizontal, K.Padding.horizontalTabPadding)
+                        
+                    VStack {
+                        
+                        HStack {
+                            TextField("Merchant Name", text: $draft.merchant)
+                                .padding(.vertical, 5)
+                                .padding(.horizontal, K.Padding.horizontalTabPadding)
+                        }
+                    }
+                    .backgroundBlockModifier()
+                    .padding(.bottom, K.Padding.verticalWidgetPadding)
+                    
                     // date
                     VStack {
                         DatePicker(
@@ -85,7 +110,7 @@ struct EditReceiptView: View {
                     Text("Items")
                         .padding(.horizontal, K.Padding.horizontalTabPadding)
                     
-                    VStack(spacing: 12) {
+                    VStack() {
                         // loop thourhg we cant have a list since its a scroll view
                         ForEach($draft.items) { item in
                             // get index cant loop with i since if an item gets deleted crash oh no!
@@ -104,43 +129,49 @@ struct EditReceiptView: View {
                         
                         Button (action: {
                             draft.items.append(
-                                ReceiptItemDraft(amount: 0, category: "Other")
+                                ReceiptItemDraft(amount: 0, category: Categories.other.rawValue, budgetCategoryId: nil)
                             )
                         }, label: {
                             HStack {
                                 Image(systemName: "plus.circle.fill")
                                 Text("Add Item")
                             }
+                            .padding(10)
+                            .shadow(color: Color(.systemGroupedBackground), radius: 10)
+//                            .background(Color(.systemGray5))
+//                            .clipShape(RoundedRectangle(cornerRadius: 50))
                         })
                     }
                     .backgroundBlockModifier()
                     .padding(.bottom, K.Padding.verticalWidgetPadding)
                     
-                    // report - if empty dont show this widget
-                    if !reports.isEmpty {
-                        VStack {
-                            HStack {
-                                Text("Report")
-                                    .padding(.leading, K.Padding.horizontalTabPadding)
+                    // report
+                    VStack {
+                        HStack {
+                            Text("Report")
+                                .padding(.leading, K.Padding.horizontalTabPadding)
+                            
+                            Spacer()
+                            
+                            Picker("Report", selection: $draft.reportID) {
+                                Text("None") // add a none option
+                                    .tag(nil as UUID?)
                                 
-                                Spacer()
-                                
-                                Picker("Reports", selection: Binding(
-                                    get: { draft.reportID },
-                                    set: { draft.reportID = $0 }
-                                )) {
+                                // only show if not empty
+                                if !reports.isEmpty {
                                     ForEach(reports) { report in
                                         Text(report.name)
-                                            .tag(Optional(report.id))
+                                            .tag(report.id as UUID?) // tag this as an option uuid
                                     }
                                 }
-                                .pickerBackground()
-                                .padding(.trailing, K.Padding.horizontalTabPadding)
                             }
+                            .pickerBackground()
+                            .padding(.trailing, K.Padding.horizontalTabPadding)
+                            
                         }
-                        .backgroundBlockModifier()
-                        .padding(.bottom, K.Padding.verticalWidgetPadding)
                     }
+                    .backgroundBlockModifier()
+                    .padding(.bottom, K.Padding.verticalWidgetPadding)
                     
                     // toggles
                     VStack {
@@ -183,9 +214,11 @@ struct EditReceiptView: View {
                 // save
                 Button("Confirm") {
                     
+                    receipt.merchant = draft.merchant
                     receipt.date = draft.date
                     receipt.amount = draft.items.map { $0.amount }
                     receipt.category = draft.items.map { $0.category }
+                    receipt.budgetCategoryId = draft.items.map { $0.budgetCategoryId }
                     receipt.reportID = draft.reportID
                     receipt.isBusiness = draft.isBusiness
                     receipt.isReimbursable = draft.isReimbursable
@@ -196,7 +229,10 @@ struct EditReceiptView: View {
                         receipt.image = draft.image
                     }
                     
-                    context.insert(receipt)
+                    if receipt.modelContext == nil {
+                        context.insert(receipt)
+                    }
+                    print(receipts)
                     dismiss()
                 }
                 .padding(.horizontal, 30)
@@ -213,9 +249,11 @@ struct EditReceiptView: View {
 
 #Preview {
     let previewReceipt = Receipt(
+        merchant: "Test",
         date: .now,
         amount: [12.5],
-        category: ["Other"],
+        category: [Categories.other.rawValue],
+        budgetCategoryId: [nil],
         isBusiness: false,
         isReimbursable: false,
         image: nil

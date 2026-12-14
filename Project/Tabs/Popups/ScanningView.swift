@@ -6,17 +6,26 @@
 //
 
 import SwiftUI
+import SwiftData
 
-struct Scanning: View {
-    var receiptImage: Image
+struct ScanningView: View {
+    
+//    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \BudgetCategory.name) private var budgetCategories: [BudgetCategory]
+    
+    var receiptImage: UIImage
 
     @State private var cycle = false
 
-    @Binding var doneScanning: Bool
-    @State var scannedReceipt: Receipt = Receipt(merchant: "aryans shop", date: .now, amount: [2, 3], category: ["other", "other"], budgetCategoryId: [nil, nil], reportID: nil, isBusiness: false, isReimbursable: false, image: nil)
+    @Binding var scannedReceipt: Receipt
+    @Binding var showEditReceipt: Bool
 
     var body: some View {
         ZStack {
+            let castedImage = Image(uiImage: receiptImage)
+            castedImage
+                .resizable()
+                .scaledToFit()
 
             MeshGradient(
                 width: 2,
@@ -39,13 +48,10 @@ struct Scanning: View {
                     Color("HighlightColor").opacity(0.5)
                 ]
             )
+            .ignoresSafeArea()
             .blur(radius: 70)
-            .opacity(0.85)
-            .blendMode(.plusLighter)
+//            .opacity(0.9)
             
-            receiptImage
-                .resizable()
-                .scaledToFit()
         }
         .navigationBarBackButtonHidden(true) // hide back button
         
@@ -56,18 +62,34 @@ struct Scanning: View {
             ) {
                 cycle = true
             }
-            
-            try? await Task.sleep(for: .seconds(4))
-
-            doneScanning = true
-            print("done")
         }
         
+        // https://stackoverflow.com/questions/72356143/have-swiftui-progressview-show-for-1-second-before-real-content-shows
+        .onAppear {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                
+                let scanner = Scanning()
+                scanner.getReceiptInfo(image: receiptImage)
+                
+                scannedReceipt = Receipt(merchant: "Dinefine Resturant", date: getDate(dateString: "2025-09-30"), amount: [51.3], category: [Categories.meals.rawValue], budgetCategoryId: [getBudgetCategoryId(searchName: "Restaurants")], reportID: nil, isBusiness: false, isReimbursable: false, image: nil)
+                
+                showEditReceipt = true
+            }
+        }
+    }
+    
+    // get the id
+    func getBudgetCategoryId(searchName: String) -> UUID? {
+        for category in budgetCategories {
+            if category.name == searchName {
+                return category.id
+            }
+        }
+        
+        return nil
     }
 }
 
 #Preview {
-    Scanning(receiptImage: Image(systemName: "bell"), doneScanning: .constant(true))
+    ScanningView(receiptImage: UIImage(systemName: "bell")!, scannedReceipt: .constant(.makeReceipt()), showEditReceipt: .constant(false))
 }
- 
-

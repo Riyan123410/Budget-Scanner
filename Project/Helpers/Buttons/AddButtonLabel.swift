@@ -9,9 +9,18 @@ import SwiftUI
 
 struct AddButtonLabel: View {
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Text("+")
+//            .tint(.primary)
+            .bold()
+            .font(.largeTitle)
+            .frame(width: 60, height: 60)
+            .background(Color(.secondarySystemGroupedBackground))
+//            .background(.accent.opacity(0.75))
+            .clipShape(Circle())
+            .shadow(color: Color("HighlightColor"), radius: 5)
     }
 }
+
 
 #Preview {
     AddButtonLabel()
